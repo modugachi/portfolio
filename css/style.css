@@ -1,0 +1,10 @@
+/* 0단계: CSS 연결 확인용 */
+/* 배경색이 연한 하늘색으로 보이면 CSS 연결 성공 */
+body {
+  background-color: #e8f4fd;
+  font-family: sans-serif;
+}
+
+.check-title {
+  color: #1a3d5c;
+}
