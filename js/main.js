@@ -176,3 +176,141 @@ systemDarkQuery.addEventListener('change', (event) => {
 
 // ----- 시작: 버튼 아이콘을 현재 테마에 맞춤 -----
 renderTheme();
+// =====================================================
+// [기능 5] 문의 폼 유효성 검사 (+ 보너스 3: Formspree 실제 전송)
+// 이벤트(input, submit) → 상태(formErrors, isSubmitting, submitStatus) → 렌더링(renderForm)
+// =====================================================
+
+// ----- 기준값 -----
+// Formspree에서 받은 주소로 바꾸면 실제 전송 (바꾸기 전에는 연습 모드)
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/moewkqgo';
+// 이메일 모양: 글자@글자.글자 (공백·@ 제외)
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ----- 1. 요소 선택 -----
+const contactForm = document.querySelector('#contact-form');
+const submitBtn = document.querySelector('#submit-btn');
+const formMessage = document.querySelector('#form-success');
+const fieldNames = ['name', 'email', 'message'];   // 검사할 칸의 name 목록
+
+// ----- 2. 상태 -----
+let formErrors = { name: '', email: '', message: '' };   // 빈 문자열 = 에러 없음
+let isSubmitting = false;                               // 전송 중인지
+let submitStatus = 'idle';                              // 'idle' | 'success' | 'error'
+
+// 전송 결과별 안내 문구
+const statusMessages = {
+  idle: '',
+  success: '메시지가 전송되었습니다. 감사합니다!',
+  error: '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+};
+
+// ----- 검사 규칙: 에러 문장을 돌려주고, 문제없으면 빈 문자열 -----
+const validateField = (fieldName, value) => {
+  const trimmed = value.trim();   // 앞뒤 공백 제거 (스페이스만 친 것도 빈 값)
+
+  if (fieldName === 'name' && trimmed === '') {
+    return '이름을 입력해 주세요.';
+  }
+
+  if (fieldName === 'email') {
+    if (trimmed === '') return '이메일을 입력해 주세요.';
+    if (!EMAIL_PATTERN.test(trimmed)) return '이메일 형식이 올바르지 않습니다. (예: name@example.com)';
+  }
+
+  if (fieldName === 'message' && trimmed === '') {
+    return '메시지를 입력해 주세요.';
+  }
+
+  return '';   // 통과
+};
+
+// ----- 3. 렌더링: 세 상태를 읽어 화면에 반영 -----
+const renderForm = () => {
+  // 칸마다 에러 문구, 빨간 테두리, 접근성 속성
+  fieldNames.forEach((fieldName) => {
+    const input = contactForm.elements[fieldName];                     // name으로 입력칸 찾기
+    const errorEl = document.querySelector(`#${fieldName}-error`);     // 템플릿 리터럴
+    const hasError = formErrors[fieldName] !== '';
+
+    errorEl.textContent = formErrors[fieldName];
+    input.classList.toggle('input-error', hasError);
+    input.setAttribute('aria-invalid', hasError);
+  });
+
+  // 전송 중이면 버튼 잠그기
+  submitBtn.disabled = isSubmitting;
+  submitBtn.textContent = isSubmitting ? '보내는 중...' : '보내기';
+
+  // 전송 결과 메시지
+  formMessage.textContent = statusMessages[submitStatus];
+  formMessage.classList.toggle('is-error', submitStatus === 'error');
+};
+
+// ----- 4-1. input 이벤트: 에러가 난 칸만 실시간 재검사 -----
+// 이벤트 위임: 세 칸의 입력 이벤트를 부모인 폼 하나에서 처리
+contactForm.addEventListener('input', (event) => {
+  const { name, value } = event.target;   // 구조분해 할당: 입력한 칸의 이름과 값
+
+  if (!fieldNames.includes(name)) return;  // 검사 대상이 아니면 무시
+  if (formErrors[name] === '') return;     // 에러 없는 칸은 쓰는 중에 검사하지 않음
+
+  formErrors[name] = validateField(name, value);
+  submitStatus = 'idle';                   // 이전 성공·실패 메시지 지우기
+  renderForm();
+});
+
+// ----- Formspree로 전송 (보너스 3) -----
+const sendToFormspree = async (formData) => {
+  const response = await fetch(FORMSPREE_ENDPOINT, {
+    method: 'POST',
+    body: formData,
+    headers: { Accept: 'application/json' },   // 페이지 이동 대신 JSON으로 결과 받기
+  });
+
+  if (!response.ok) {
+    throw new Error(`전송 실패: ${response.status}`);   // catch로 넘어감
+  }
+};
+
+// ----- 4-2. submit 이벤트: 전체 검사 → 통과하면 전송 -----
+contactForm.addEventListener('submit', async (event) => {
+  event.preventDefault();   // 기본 동작(새로고침하며 전송) 막기
+
+  // 세 칸 모두 검사해 상태에 저장
+  fieldNames.forEach((fieldName) => {
+    formErrors[fieldName] = validateField(fieldName, contactForm.elements[fieldName].value);
+  });
+
+  // 처음으로 틀린 칸 찾기 (없으면 undefined)
+  const firstErrorField = fieldNames.find((fieldName) => formErrors[fieldName] !== '');
+
+  if (firstErrorField) {
+    submitStatus = 'idle';
+    renderForm();
+    contactForm.elements[firstErrorField].focus();   // 틀린 칸으로 커서 이동
+    return;                                          // 전송하지 않고 끝
+  }
+
+  // 검사 통과 → 전송 시작
+  isSubmitting = true;
+  submitStatus = 'idle';
+  renderForm();
+
+  try {
+    if (FORMSPREE_ENDPOINT.includes('YOUR_FORM_ID')) {
+      // 연습 모드: 0.8초 기다리는 흉내만 냄 (Formspree 연결 전)
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    } else {
+      await sendToFormspree(new FormData(contactForm));
+    }
+    submitStatus = 'success';
+    contactForm.reset();        // 입력칸 비우기
+  } catch (error) {
+    console.error(error);       // 개발자용 기록
+    submitStatus = 'error';
+  } finally {
+    isSubmitting = false;       // 성공이든 실패든 버튼 다시 풀기
+    renderForm();
+  }
+});

@@ -41,6 +41,13 @@ portfolio/
 | 햄버거 메뉴 | ≡ 버튼 클릭 / 메뉴 링크 클릭 | `isMenuOpen` (true/false) | `.active` 추가·제거로 메뉴 표시, ≡↔X 전환, `aria-expanded` 갱신 |
 | 헤더 배경 | 스크롤 | `isScrolled` (scrollY ≥ 60) | `.scrolled` 추가·제거로 배경색·그림자 표시 |
 | 맨 위로 버튼 | 스크롤 / 버튼 클릭 | `isScrollTopVisible` (scrollY ≥ 300) | `.visible` 추가·제거로 버튼 표시 |
+| 다크 모드 | 토글 버튼 클릭 / 기기 설정 변경 | `theme` ('light'/'dark') + localStorage 저장 | `<html data-theme>` 변경 → CSS 변수로 전체 색 전환, 버튼 아이콘 🌙↔☀️ |
+
+## 다크 모드 동작 방식
+- 테마 결정 우선순위: ① localStorage에 저장된 사용자 선택 → ② 기기 설정(`prefers-color-scheme`, 보너스) → ③ 라이트
+- localStorage key: `theme` (값: `light` / `dark`)
+- `js/theme-init.js`를 head에서 defer 없이 먼저 실행해 새로고침 시 밝은 화면이 번쩍이는 현상 방지
+- 사용자가 직접 고른 적이 없으면 페이지를 연 상태에서 기기 설정을 바꿔도 즉시 반영
 
 ## 인터랙션 기준값
 | 기능 | 기준값 | 설명 |
@@ -61,3 +68,4 @@ portfolio/
 - [x] 3단계: Flexbox/Grid 레이아웃, 반응형(768px/1024px), hover 효과
 - [x] 4단계: 햄버거 메뉴 (상태 → 렌더링 패턴)
 - [x] 5단계: 부드러운 스크롤, 헤더 배경 변경(60px), 스크롤 탑 버튼(300px), 스크롤 애니메이션(0.2)
+- [x] 6단계: 다크 모드 + localStorage + 시스템 다크 모드 감지(보너스 4)
