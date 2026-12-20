@@ -128,3 +128,51 @@ fadeTargets.forEach((section) => {
   section.classList.add('fade-in');
   observer.observe(section);
 });
+// =====================================================
+// [기능 4] 다크 모드 (+ 보너스 4: 시스템 다크 모드 감지)
+// 이벤트(클릭) → 상태(theme) 변경 + 저장 → 렌더링(renderTheme)
+// 처음 테마는 theme-init.js가 이미 정해 둠
+// =====================================================
+
+const THEME_KEY = 'theme';   // localStorage에 저장할 이름
+
+// ----- 1. 요소 선택 -----
+const themeToggle = document.querySelector('#theme-toggle');
+// 기기의 다크 모드 설정을 확인하는 미디어 쿼리 (보너스 4)
+const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+// ----- 2. 상태: theme-init.js가 정해 둔 값을 출발점으로 -----
+let theme = document.documentElement.getAttribute('data-theme') || 'light';
+
+// ----- 3. 렌더링 -----
+const renderTheme = () => {
+  const isDark = theme === 'dark';
+
+  // html에 속성 설정 → 2단계 CSS 변수가 전체 색을 바꿈
+  document.documentElement.setAttribute('data-theme', theme);
+
+  // 버튼은 "누르면 갈 곳"을 보여 줌: 다크일 때 ☀️, 라이트일 때 🌙
+  themeToggle.textContent = isDark ? '☀️' : '🌙';
+  themeToggle.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  themeToggle.setAttribute('aria-pressed', isDark);
+};
+
+// ----- 4. 이벤트: 버튼 클릭 -----
+themeToggle.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';   // 반대로 바꾸기
+  localStorage.setItem(THEME_KEY, theme);         // 사용자의 선택 저장 (1순위)
+  renderTheme();
+});
+
+// ----- 4. 이벤트: 기기 설정이 바뀔 때 (보너스 4) -----
+// 페이지를 연 채로 휴대폰 다크 모드를 켜거나 끄면 바로 따라감
+systemDarkQuery.addEventListener('change', (event) => {
+  const hasSavedTheme = localStorage.getItem(THEME_KEY) !== null;
+  if (hasSavedTheme) return;   // 사용자가 직접 고른 적 있으면 그 선택 우선
+
+  theme = event.matches ? 'dark' : 'light';
+  renderTheme();
+});
+
+// ----- 시작: 버튼 아이콘을 현재 테마에 맞춤 -----
+renderTheme();
