@@ -24,6 +24,30 @@ portfolio/
 - 글자 크기는 `rem` 단위 (사용자 글자 크기 설정을 따름)
 - 글꼴: Google Fonts Noto Sans KR
 
+## 레이아웃 및 반응형
+| 영역 | 방식 | 선택 이유 |
+|---|---|---|
+| 헤더 | Flexbox (`space-between`) | 로고와 메뉴를 한 줄 양 끝에 배치 |
+| Hero, About, Skills, 폼, 푸터 | Flexbox | 한 방향 나열 |
+| 프로젝트 카드 | Grid (`repeat(auto-fit, minmax(280px, 1fr))`) | 화면 폭에 따라 열 수가 자동으로 바뀜 |
+
+- 모바일 퍼스트: 기본 스타일은 모바일, `min-width` 미디어 쿼리로 확장
+- 브레이크포인트: 768px(태블릿: 메뉴 표시·햄버거 숨김·About 좌우 배치), 1024px(데스크톱: 글자·간격 확대)
+- 버튼·카드·배지에 hover + transition, 카드에 box-shadow
+
+## 상태 → 렌더링 흐름
+| 기능 | 이벤트 | 상태 | 화면 변화 |
+|---|---|---|---|
+| 햄버거 메뉴 | ≡ 버튼 클릭 / 메뉴 링크 클릭 | `isMenuOpen` (true/false) | `.active` 추가·제거로 메뉴 표시, ≡↔X 전환, `aria-expanded` 갱신 |
+
+## JavaScript 작성 규칙
+- `var` 대신 `const`(바뀌지 않는 값), `let`(바뀌는 상태)만 사용
+- HTML `onclick` 대신 `addEventListener`로 이벤트 연결
+- 이벤트 함수는 상태만 바꾸고, 화면 변경은 `render...()` 함수 한 곳에서 처리
+
 ## 진행 기록
 - [x] 0단계: 프로젝트 구조 생성, CSS/JS 연결 확인
+- [x] 1단계: 시맨틱 HTML 구조 (6개 섹션, 앵커 네비게이션, 문의 폼, 보너스용 영역)
 - [x] 2단계: CSS 변수 및 다크 모드 변수 정의
+- [x] 3단계: Flexbox/Grid 레이아웃, 반응형(768px/1024px), hover 효과
+- [x] 4단계: 햄버거 메뉴 (상태 → 렌더링 패턴)

@@ -574,3 +574,102 @@ html {
     height: 260px;
   }
 }
+/* =====================================================
+   16. 햄버거 메뉴 열림 상태 (4단계)
+   JS가 .active를 붙이면 아래 스타일이 적용됨
+   ===================================================== */
+
+/* 모바일: 메뉴가 헤더 아래로 펼쳐지는 판 */
+.nav-menu.active {
+  display: flex;
+  flex-direction: column;                /* 세로로 쌓기 */
+  position: absolute;                    /* 헤더 기준으로 위치 지정 */
+  top: var(--header-height);             /* 헤더 바로 아래 */
+  left: 0;
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  gap: var(--space-md);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+/* 햄버거 → X 변신
+   줄 두께 2px + 간격 5px = 7px만큼 위아래 줄을 가운데로 모은 뒤 회전 */
+.hamburger.active .hamburger-line:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);    /* 위 줄: 내려오며 ↘ */
+}
+
+.hamburger.active .hamburger-line:nth-child(2) {
+  opacity: 0;                                  /* 가운데 줄: 사라짐 */
+}
+
+.hamburger.active .hamburger-line:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);  /* 아래 줄: 올라가며 ↗ */
+}
+
+/* 태블릿 이상: 메뉴를 연 채로 화면을 넓혀도 PC 메뉴 모양 유지 */
+@media (min-width: 768px) {
+  .nav-menu.active {
+    flex-direction: row;
+    position: static;
+    width: auto;
+    padding: 0;
+    gap: var(--space-lg);
+    background-color: transparent;
+    border-bottom: none;
+    box-shadow: none;
+  }
+}
+/* =====================================================
+   17. 헤더 스크롤 상태 (5단계: 60px 이상)
+   ===================================================== */
+.header.scrolled {
+  background-color: var(--color-header-bg);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(8px);           /* 뒤로 지나가는 본문을 흐리게 */
+}
+
+
+/* =====================================================
+   18. 스크롤 탑 버튼 표시 (5단계: 300px 이상)
+   ===================================================== */
+.scroll-top.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* =====================================================
+   19. 스크롤 애니메이션 (5단계)
+   .fade-in = 시작 상태, .show = 끝 상태
+   ===================================================== */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);          /* 30px 아래에서 시작 */
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.show {
+  opacity: 1;
+  transform: translateY(0);             /* 제자리로 떠오름 */
+}
+
+
+/* =====================================================
+   20. 움직임 줄이기 설정 존중 (접근성)
+   휴대폰·PC에서 "동작 줄이기"를 켠 사용자는 애니메이션 없이 바로 표시
+   ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  .fade-in {
+    opacity: 1;
+    transform: none;
+  }
+}
