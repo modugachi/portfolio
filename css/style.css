@@ -703,3 +703,95 @@ html {
   cursor: not-allowed;
   transform: none;
 }
+/* =====================================================
+   22. Projects 상태 영역 (8단계)
+   ===================================================== */
+.project-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) 0;
+}
+
+/* 메시지가 없을 때(success) 빈 상자가 자리를 차지하지 않게 */
+.project-status:empty {
+  display: none;
+}
+
+.status-detail {
+  font-size: var(--font-size-sm);
+}
+
+/* 로딩 스피너: 테두리 한쪽만 주색인 원을 계속 회전 */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =====================================================
+   23. 언어 필터 버튼 (보너스 1)
+   ===================================================== */
+.filter-btn {
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.filter-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* 선택된 언어: 주색으로 채움 */
+.filter-btn.active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+
+/* =====================================================
+   24. 프로젝트 카드 내용
+   ===================================================== */
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.project-language {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+/* 설명 길이가 달라도 링크는 카드 맨 아래에 나란히 */
+.project-link {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.project-link:hover {
+  text-decoration: underline;
+}

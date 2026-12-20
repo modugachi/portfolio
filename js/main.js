@@ -314,3 +314,172 @@ contactForm.addEventListener('submit', async (event) => {
     renderForm();
   }
 });
+// =====================================================
+// [기능 6] GitHub 프로젝트 (+ 보너스 1: 언어별 필터)
+// API 호출 → 상태(loading/success/empty/error) → 렌더링(renderProjects)
+// 필터 클릭 → 상태(selectedLanguage) → 렌더링
+// =====================================================
+
+// ----- 기준값 -----
+const GITHUB_USERNAME = 'moddugachi';
+// 템플릿 리터럴로 주소 조립: 최근 수정순, 한 번에 최대 100개
+const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
+
+// ----- 1. 요소 선택 (1단계에서 만든 세 상자) -----
+const projectFilters = document.querySelector('#project-filters');   // 필터 버튼 자리
+const projectStatus = document.querySelector('#project-status');     // 로딩·에러·빈 상태 자리
+const projectList = document.querySelector('#project-list');         // 카드 목록 자리
+
+// ----- 2. 상태 -----
+let repos = [];                  // GitHub에서 받은 저장소 목록
+let projectState = 'idle';       // 'loading' | 'success' | 'empty' | 'error'
+let errorMessage = '';           // 에러 이유
+let selectedLanguage = 'all';    // 선택한 언어 (보너스 1)
+
+// ----- 도우미 함수 -----
+// 외부 글자에 <, > 같은 기호가 있어도 코드로 실행되지 않고 글자로만 보이게 바꿈 (XSS 방지)
+const escapeHTML = (text) =>
+  text.replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[char]));
+
+// 언어가 없는 저장소는 '기타'로 묶음
+const getLanguage = (repo) => repo.language || '기타';
+
+// 저장소 하나 → 카드 HTML 문자열
+// 매개변수 자리에서 구조분해 할당, '원래이름: 새이름'으로 짧게 바꿈
+const createProjectCard = ({
+  name,
+  description,
+  language,
+  stargazers_count: stars,
+  html_url: url,
+  updated_at: updatedAt,
+}) => {
+  const updatedDate = new Date(updatedAt).toLocaleDateString('ko-KR');   // 2026. 12. 20.
+
+  return `
+    <article class="project-card">
+      <h3 class="project-name">${escapeHTML(name)}</h3>
+      <p class="project-desc">${description ? escapeHTML(description) : '설명이 없습니다.'}</p>
+      <ul class="project-meta">
+        <li class="project-language">${language ? escapeHTML(language) : '기타'}</li>
+        <li>⭐ ${stars}</li>
+        <li>${updatedDate} 업데이트</li>
+      </ul>
+      <a href="${url}" class="project-link" target="_blank" rel="noopener noreferrer">GitHub에서 보기 →</a>
+    </article>
+  `;
+};
+
+// ----- 3. 렌더링: 상태를 읽어 세 상자를 채움 -----
+const renderProjects = () => {
+  // (1) 상태 영역: 상태 하나에 화면 하나
+  if (projectState === 'loading') {
+    projectStatus.innerHTML = `
+      <div class="spinner" aria-hidden="true"></div>
+      <p>프로젝트를 불러오는 중...</p>
+    `;
+  } else if (projectState === 'error') {
+    projectStatus.innerHTML = `
+      <p>프로젝트를 불러올 수 없습니다.</p>
+      <p class="status-detail">${errorMessage}</p>
+      <button type="button" class="btn btn-secondary retry-btn">다시 시도</button>
+    `;
+  } else if (projectState === 'empty') {
+    projectStatus.innerHTML = '<p>표시할 프로젝트가 없습니다.</p>';
+  } else {
+    projectStatus.innerHTML = '';   // success: 메시지 없음
+  }
+
+  // 성공이 아니면 필터와 카드는 비우고 끝
+  if (projectState !== 'success') {
+    projectFilters.innerHTML = '';
+    projectList.innerHTML = '';
+    return;
+  }
+
+  // (2) 필터 버튼 (보너스 1)
+  // map으로 언어만 뽑고 → Set으로 중복 제거 → ...로 다시 배열로
+  const languages = ['all', ...new Set(repos.map(getLanguage))];
+
+  projectFilters.innerHTML = languages
+    .map((lang) => {
+      const isActive = lang === selectedLanguage;
+      const label = lang === 'all' ? '전체' : lang;
+      return `
+        <button type="button"
+                class="filter-btn${isActive ? ' active' : ''}"
+                data-language="${escapeHTML(lang)}"
+                aria-pressed="${isActive}">${escapeHTML(label)}</button>
+      `;
+    })
+    .join('');
+
+  // (3) 카드 목록: 선택한 언어만 filter → map으로 카드 HTML → join으로 이어 붙이기
+  const visibleRepos = selectedLanguage === 'all'
+    ? repos
+    : repos.filter((repo) => getLanguage(repo) === selectedLanguage);
+
+  projectList.innerHTML = visibleRepos.map(createProjectCard).join('');
+};
+
+// ----- 4. API 호출: 비동기 -----
+const fetchRepos = async () => {
+  // 요청 시작 → 로딩 화면
+  projectState = 'loading';
+  renderProjects();
+
+  try {
+    const response = await fetch(GITHUB_API_URL);   // 응답이 올 때까지 기다림
+
+    // 실패 이유별 안내 (throw하면 catch로 이동)
+    if (response.status === 403 || response.status === 429) {
+      throw new Error('GitHub 요청 한도(시간당 60회)를 넘었습니다. 잠시 후 다시 시도해 주세요.');
+    }
+    if (response.status === 404) {
+      throw new Error(`GitHub 사용자 "${GITHUB_USERNAME}"을(를) 찾을 수 없습니다.`);
+    }
+    if (!response.ok) {
+      throw new Error(`요청에 실패했습니다. (상태 코드 ${response.status})`);
+    }
+
+    const data = await response.json();             // JSON 글자 → JS 배열
+
+    repos = data.filter((repo) => !repo.fork);       // 남의 저장소를 복사한 포크는 제외
+    projectState = repos.length === 0 ? 'empty' : 'success';
+  } catch (error) {
+    console.error(error);                            // 개발자용 기록
+    // 인터넷이 끊기면 브라우저가 'Failed to fetch'라는 에러를 줌
+    errorMessage = error.message === 'Failed to fetch'
+      ? '인터넷 연결을 확인해 주세요.'
+      : error.message;
+    projectState = 'error';
+  }
+
+  renderProjects();   // 결과 상태로 다시 그리기
+};
+
+// ----- 4. 이벤트 -----
+// 필터 클릭 (이벤트 위임: 버튼은 JS가 나중에 만들어서, 처음부터 있는 부모에 연결)
+projectFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;                               // 버튼 사이 빈 곳 클릭은 무시
+
+  selectedLanguage = button.dataset.language;        // data-language 값 읽기
+  renderProjects();
+});
+
+// 다시 시도 클릭 (이것도 나중에 생기는 버튼이라 이벤트 위임)
+projectStatus.addEventListener('click', (event) => {
+  if (event.target.closest('.retry-btn')) {
+    fetchRepos();
+  }
+});
+
+// ----- 시작: 페이지가 열리면 바로 불러오기 -----
+fetchRepos();
