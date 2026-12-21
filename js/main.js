@@ -483,3 +483,67 @@ projectStatus.addEventListener('click', (event) => {
 
 // ----- 시작: 페이지가 열리면 바로 불러오기 -----
 fetchRepos();
+// =====================================================
+// [기능 7] 타이핑 효과 (보너스 2)
+// 타이머(setTimeout) → 상태(phraseIndex, charIndex, isDeleting) → 렌더링(renderTyping)
+// =====================================================
+
+// ----- 기준값 (밀리초, 1000 = 1초) -----
+const TYPING_SPEED = 100;          // 한 글자 쓰는 간격
+const DELETING_SPEED = 50;         // 한 글자 지우는 간격
+const PAUSE_AFTER_TYPING = 2000;   // 다 쓴 뒤 읽을 시간
+const PAUSE_BEFORE_NEXT = 500;     // 다 지운 뒤 다음 문장까지 쉬는 시간
+
+// ----- 1. 요소 선택 -----
+const typingText = document.querySelector('#typing-text');
+
+// 보여 줄 문장 목록: 첫 문장은 HTML에 적어 둔 소개 문구를 그대로 사용
+// 2, 3번째 문장은 원하는 내용으로 바꾸거나 지워도 됨
+const typingPhrases = [
+  typingText.textContent.trim(),
+  'HTML · CSS · JavaScript를 배우고 있습니다',
+  '사람의 삶을 더 낫게 만드는 앱을 꿈꿉니다',
+];
+
+// ----- 2. 상태 -----
+let phraseIndex = 0;      // 몇 번째 문장인지
+let charIndex = 0;        // 몇 글자까지 보여 줄지
+let isDeleting = false;   // 지우는 중인지
+
+// ----- 3. 렌더링: 현재 문장의 앞에서부터 charIndex 글자까지만 표시 -----
+const renderTyping = () => {
+  typingText.textContent = typingPhrases[phraseIndex].slice(0, charIndex);
+};
+
+// ----- 4. 타이머가 이벤트 역할: 한 단계 진행 후 다음 단계를 예약 -----
+const typeStep = () => {
+  const currentPhrase = typingPhrases[phraseIndex];
+
+  // 쓰는 중이면 +1, 지우는 중이면 -1
+  charIndex += isDeleting ? -1 : 1;
+  renderTyping();
+
+  let delay = isDeleting ? DELETING_SPEED : TYPING_SPEED;
+
+  if (!isDeleting && charIndex === currentPhrase.length) {
+    // 다 썼으면 잠시 멈췄다가 지우기 시작
+    isDeleting = true;
+    delay = PAUSE_AFTER_TYPING;
+  } else if (isDeleting && charIndex === 0) {
+    // 다 지웠으면 다음 문장으로 (마지막 다음은 0번으로 돌아감)
+    isDeleting = false;
+    phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+    delay = PAUSE_BEFORE_NEXT;
+  }
+
+  setTimeout(typeStep, delay);   // 다음 단계 예약
+};
+
+// ----- 시작 -----
+// "동작 줄이기"를 켠 사용자는 효과 없이 첫 문장을 그대로 보여 줌
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!prefersReducedMotion) {
+  renderTyping();                          // charIndex 0 → 빈 상태에서 시작
+  setTimeout(typeStep, PAUSE_BEFORE_NEXT);
+}

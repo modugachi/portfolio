@@ -43,6 +43,8 @@ portfolio/
 | 맨 위로 버튼 | 스크롤 / 버튼 클릭 | `isScrollTopVisible` (scrollY ≥ 300) | `.visible` 추가·제거로 버튼 표시 |
 | 다크 모드 | 토글 버튼 클릭 / 기기 설정 변경 | `theme` ('light'/'dark') + localStorage 저장 | `<html data-theme>` 변경 → CSS 변수로 전체 색 전환, 버튼 아이콘 🌙↔☀️ |
 | 문의 폼 | 입력(input) / 제출(submit) | `formErrors`, `isSubmitting`, `submitStatus` | 필드 아래 에러 문구·빨간 테두리, 전송 중 버튼 비활성화, 성공·실패 메시지 |
+| GitHub 프로젝트 | 페이지 로드 / 다시 시도 클릭 | `projectState` (loading/success/empty/error), `repos` | 스피너, 카드 목록, 빈 상태 문구, 에러 문구 + 재시도 버튼 |
+| 언어 필터 (보너스) | 필터 버튼 클릭 | `selectedLanguage` | `repos.filter()`로 해당 언어 카드만 다시 렌더링, 선택 버튼 강조 |
 
 ## 다크 모드 동작 방식
 - 테마 결정 우선순위: ① localStorage에 저장된 사용자 선택 → ② 기기 설정(`prefers-color-scheme`, 보너스) → ③ 라이트
@@ -69,6 +71,21 @@ portfolio/
 - 전송 중에는 버튼을 비활성화해 중복 전송 방지
 - (보너스) Formspree로 실제 이메일 전송, 실패 시 오류 메시지 표시
 
+## GitHub API 연동
+- 엔드포인트: `https://api.github.com/users/moddugachi/repos?sort=updated&per_page=100`
+- `fetch` + `async/await` + `try/catch`로 호출, 포크 저장소는 `filter`로 제외
+- `map`으로 저장소 데이터를 카드 HTML로 변환해 렌더링
+
+| 상태 | 화면 |
+|---|---|
+| 로딩 | 스피너 + "프로젝트를 불러오는 중..." |
+| 성공 | 저장소 카드 목록 + 언어 필터 버튼 |
+| 빈 상태 | "표시할 프로젝트가 없습니다." |
+| 에러 | "프로젝트를 불러올 수 없습니다." + 원인 안내 + 다시 시도 버튼 |
+
+- 레이트 리밋(인증 없이 시간당 60회) 초과 시 403/429 응답을 에러 상태로 표시
+- 외부 데이터는 `escapeHTML()`로 특수문자를 바꾼 뒤 `innerHTML`에 넣어 XSS 방지
+
 ## JavaScript 작성 규칙
 - `var` 대신 `const`(바뀌지 않는 값), `let`(바뀌는 상태)만 사용
 - HTML `onclick` 대신 `addEventListener`로 이벤트 연결
@@ -83,3 +100,4 @@ portfolio/
 - [x] 5단계: 부드러운 스크롤, 헤더 배경 변경(60px), 스크롤 탑 버튼(300px), 스크롤 애니메이션(0.2)
 - [x] 6단계: 다크 모드 + localStorage + 시스템 다크 모드 감지(보너스 4)
 - [x] 7단계: 폼 유효성 검사 + Formspree 실제 전송(보너스 3)
+- [x] 8단계: GitHub API 연동(4가지 상태) + 언어별 필터(보너스 1)
