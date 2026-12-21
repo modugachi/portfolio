@@ -46,6 +46,7 @@ portfolio/
 | GitHub 프로젝트 | 페이지 로드 / 다시 시도 클릭 | `projectState` (loading/success/empty/error), `repos` | 스피너, 카드 목록, 빈 상태 문구, 에러 문구 + 재시도 버튼 |
 | 언어 필터 (보너스) | 필터 버튼 클릭 | `selectedLanguage` | `repos.filter()`로 해당 언어 카드만 다시 렌더링, 선택 버튼 강조 |
 | 타이핑 효과 (보너스) | 타이머(`setTimeout`) | `phraseIndex`, `charIndex`, `isDeleting` | `slice(0, charIndex)`로 소개 문구를 한 글자씩 표시·삭제, 문장 순환 |
+| 앱 설치 버튼 | `beforeinstallprompt` / 설치 클릭 / `appinstalled` | `canInstall` | 설치 가능할 때만 버튼 표시 |
 
 ## 다크 모드 동작 방식
 - 테마 결정 우선순위: ① localStorage에 저장된 사용자 선택 → ② 기기 설정(`prefers-color-scheme`, 보너스) → ③ 라이트
@@ -93,6 +94,12 @@ portfolio/
 - HTML `onclick` 대신 `addEventListener`로 이벤트 연결
 - 이벤트 함수는 상태만 바꾸고, 화면 변경은 `render...()` 함수 한 곳에서 처리
 
+## PWA (설치형 웹앱)
+- `manifest.json`: 앱 이름 "모두가치", `display: standalone`(주소창 없는 앱 화면), 전용 아이콘 3종(192, 512, maskable)
+- `sw.js` 서비스 워커: 네트워크 우선 전략 — 온라인이면 최신 파일, 오프라인이면 캐시된 파일로 응답 (외부 API 요청은 제외)
+- 설치 가능 시(`beforeinstallprompt`) 헤더에 "앱 설치" 버튼 표시
+- 아이콘: 두 고리가 엮인 모양으로 "사람을 잇다"를 표현
+
 ## 진행 기록
 - [x] 0단계: 프로젝트 구조 생성, CSS/JS 연결 확인
 - [x] 1단계: 시맨틱 HTML 구조 (6개 섹션, 앵커 네비게이션, 문의 폼, 보너스용 영역)
@@ -104,3 +111,4 @@ portfolio/
 - [x] 7단계: 폼 유효성 검사 + Formspree 실제 전송(보너스 3)
 - [x] 8단계: GitHub API 연동(4가지 상태) + 언어별 필터(보너스 1)
 - [x] 9단계: Hero 타이핑 효과(보너스 2)
+- [x] 10단계: 전용 아이콘 + PWA 설치 (manifest, 서비스 워커, 설치 버튼)
