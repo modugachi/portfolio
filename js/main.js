@@ -321,7 +321,7 @@ contactForm.addEventListener('submit', async (event) => {
 // =====================================================
 
 // ----- 기준값 -----
-const GITHUB_USERNAME = 'moddugachi';
+const GITHUB_USERNAME = 'modugachi';
 // 템플릿 리터럴로 주소 조립: 최근 수정순, 한 번에 최대 100개
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
 

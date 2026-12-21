@@ -75,7 +75,7 @@ portfolio/
 - (보너스) Formspree로 실제 이메일 전송, 실패 시 오류 메시지 표시
 
 ## GitHub API 연동
-- 엔드포인트: `https://api.github.com/users/moddugachi/repos?sort=updated&per_page=100`
+- 엔드포인트: `https://api.github.com/users/modugachi/repos?sort=updated&per_page=100`
 - `fetch` + `async/await` + `try/catch`로 호출, 포크 저장소는 `filter`로 제외
 - `map`으로 저장소 데이터를 카드 HTML로 변환해 렌더링
 
