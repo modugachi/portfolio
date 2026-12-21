@@ -45,6 +45,7 @@ portfolio/
 | 문의 폼 | 입력(input) / 제출(submit) | `formErrors`, `isSubmitting`, `submitStatus` | 필드 아래 에러 문구·빨간 테두리, 전송 중 버튼 비활성화, 성공·실패 메시지 |
 | GitHub 프로젝트 | 페이지 로드 / 다시 시도 클릭 | `projectState` (loading/success/empty/error), `repos` | 스피너, 카드 목록, 빈 상태 문구, 에러 문구 + 재시도 버튼 |
 | 언어 필터 (보너스) | 필터 버튼 클릭 | `selectedLanguage` | `repos.filter()`로 해당 언어 카드만 다시 렌더링, 선택 버튼 강조 |
+| 타이핑 효과 (보너스) | 타이머(`setTimeout`) | `phraseIndex`, `charIndex`, `isDeleting` | `slice(0, charIndex)`로 소개 문구를 한 글자씩 표시·삭제, 문장 순환 |
 
 ## 다크 모드 동작 방식
 - 테마 결정 우선순위: ① localStorage에 저장된 사용자 선택 → ② 기기 설정(`prefers-color-scheme`, 보너스) → ③ 라이트
@@ -58,6 +59,7 @@ portfolio/
 | 네비게이션 배경 변경 | 60px | 스크롤 60px 이상에서 헤더 배경색·그림자 표시 |
 | 스크롤 탑 버튼 | 300px | 스크롤 300px 이상에서 버튼 표시 |
 | 스크롤 애니메이션 | threshold 0.2 | 섹션의 20%가 화면에 보이면 나타남 (Intersection Observer) |
+| 타이핑 효과 | 쓰기 100ms / 지우기 50ms / 멈춤 2000ms | 동작 줄이기 설정 시 효과 없이 문구 표시 |
 
 ## 문의 폼 검증 규칙
 | 필드 | 규칙 | 에러 메시지 |
@@ -101,3 +103,4 @@ portfolio/
 - [x] 6단계: 다크 모드 + localStorage + 시스템 다크 모드 감지(보너스 4)
 - [x] 7단계: 폼 유효성 검사 + Formspree 실제 전송(보너스 3)
 - [x] 8단계: GitHub API 연동(4가지 상태) + 언어별 필터(보너스 1)
+- [x] 9단계: Hero 타이핑 효과(보너스 2)

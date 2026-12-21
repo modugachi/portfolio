@@ -3,15 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="[이름]의 포트폴리오 - 순수 HTML/CSS/JS로 만든 반응형 웹사이트">
-  <title>[이름] | 포트폴리오</title>
-    <!-- 다크 모드 초기 설정: defer 없이 가장 먼저 실행 (번쩍임 방지) -->
+  <meta name="description" content="모두가치의 포트폴리오 - 환대의 마음으로 사람을 잇고, 함께 성장하는 가치 있는 시간을 만듭니다.">
+
+  <!-- 다크 모드 초기 설정: defer 없이 가장 먼저 실행 (번쩍임 방지) -->
   <script src="js/theme-init.js"></script>
-   <!-- Google Fonts: 글꼴 서버에 미리 연결해 로딩 속도를 높임 -->
+
+  <!-- Google Fonts: 글꼴 서버에 미리 연결해 로딩 속도를 높임 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Noto Sans KR: 굵기 400(보통), 500(중간), 700(굵게) -->
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <title>모두가치 | 포트폴리오</title>
+    <!-- PWA: 앱 신분증(manifest)과 아이콘 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2f6f63">
+  <link rel="icon" href="images/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="모두가치">
 
   <!-- 외부 스타일시트 연결 -->
   <link rel="stylesheet" href="css/style.css">
@@ -22,7 +30,7 @@
 
   <!-- ===== 헤더: 로고 + 메뉴 + 버튼 ===== -->
   <header class="header" id="header">
-    <a href="#hero" class="logo">[이름]</a>
+    <a href="#hero" class="logo">모두가치</a>
 
     <nav class="nav" aria-label="주요 메뉴">
       <ul class="nav-menu" id="nav-menu">
@@ -34,6 +42,9 @@
     </nav>
 
     <div class="header-buttons">
+            <!-- PWA 설치 버튼: 설치 가능할 때만 JS가 보여 줌 (10단계) -->
+      <button type="button" class="install-btn" id="install-btn" hidden>앱 설치</button>
+      
       <!-- 다크 모드 토글 (6단계) -->
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="다크 모드 전환">🌙</button>
 
@@ -52,12 +63,11 @@
     <!-- 1. Hero: 첫 화면 -->
     <section id="hero" class="hero">
       <p class="hero-greeting">안녕하세요!</p>
-      <h1 class="hero-title">저는 <span class="highlight">[이름]</span>입니다.</h1>
+      <h1 class="hero-title">저는 <span class="highlight">모두가치</span>입니다.</h1>
 
-      <!-- 보너스 2 타이핑 효과 자리 (9단계) -->
-      <!-- JS가 꺼져 있어도 글자가 보이도록 내용을 미리 적어 둠 -->
+      <!-- 보너스 2 타이핑 효과 (9단계): JS가 꺼져 있어도 이 문구는 보임 -->
       <p class="hero-subtitle">
-        <span id="typing-text">[한 줄 소개: 예) 사람의 삶을 더 낫게 만드는 앱을 만듭니다]</span><span class="typing-cursor" aria-hidden="true">|</span>
+        <span id="typing-text">환대의 마음으로 사람을 잇고, 함께 성장하는 가치 있는 시간을 만듭니다.</span><span class="typing-cursor" aria-hidden="true">|</span>
       </p>
 
       <div class="hero-buttons">
@@ -70,10 +80,10 @@
     <section id="about" class="about section">
       <h2 class="section-title">About Me</h2>
       <div class="about-content">
-        <img src="images/profile.jpg" alt="[이름]의 프로필 사진" class="about-image">
+        <img src="images/profile.jpg" alt="모두가치의 프로필 사진" class="about-image">
         <div class="about-text">
-          <p>[자기소개 1: 지금 하고 있는 일]</p>
-          <p>[자기소개 2: 개발을 배우는 이유와 만들고 싶은 것]</p>
+          <p>22년간 교육현장에서 수많은 사람과 호흡하며 더 가볍고 현명하게 본질에 집중할 수 있는 스마트워크의 니즈를 발견했습니다. 오늘이 내일로 이어지는 삶의 영속성 속에서 멈추지 않는 믿음을 길어 올린 모두가치는, 변함없이 가치 있는 배움과 성장의 시간을 짓습니다.</p>
+          <p>다름을 품고 관계 속에서 함께 피어나는 변화를 믿습니다. 작은 배움이 누군가의 하루에 기분 좋은 쉼과 용기가 되도록, 사람을 향한 시선으로 오래 기억에 남는 가치 있는 프로젝트와 콘텐츠를 만들어 가겠습니다.</p>
         </div>
       </div>
     </section>
@@ -96,13 +106,17 @@
     <section id="projects" class="projects section">
       <h2 class="section-title">Projects</h2>
 
-      <!-- 보너스 1 언어별 필터 버튼 자리: JS가 언어 목록을 보고 버튼을 자동 생성 -->
+      <!-- 보너스 1 언어별 필터 버튼 자리: JS가 언어 목록을 보고 자동 생성 -->
       <div class="project-filters" id="project-filters" role="group" aria-label="언어별 필터"></div>
 
-          <!-- 카드 목록 자리: 8단계에서 JS가 GitHub 저장소 카드로 채움 -->
-      <div class="project-list" id="project-list"></div>
+      <!-- 로딩/에러/빈 상태 메시지 자리 -->
+      <div class="project-status" id="project-status" aria-live="polite"></div>
 
-    <!-- 5. Contact: 문의 폼 (7단계에서 검증 + 보너스 3 실제 전송) -->
+      <!-- 카드 목록 자리: JS가 GitHub 저장소 카드로 채움 -->
+      <div class="project-list" id="project-list"></div>
+    </section>
+
+    <!-- 5. Contact: 문의 폼 (7단계) -->
     <section id="contact" class="contact section">
       <h2 class="section-title">Contact</h2>
 
@@ -134,10 +148,10 @@
 
   <!-- 6. Footer -->
   <footer class="footer">
-    <p>&copy; 2026 [이름]. All rights reserved.</p>
+    <p>&copy; 2026 모두가치. All rights reserved.</p>
     <ul class="social-links">
-      <li><a href="https://github.com/{아이디}" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-      <li><a href="mailto:[이메일 주소]">Email</a></li>
+      <li><a href="https://github.com/moddugachi" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="mailto:modugachi0420@gmail.com">Email</a></li>
     </ul>
   </footer>
 

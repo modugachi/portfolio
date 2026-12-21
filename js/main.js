@@ -547,3 +547,58 @@ if (!prefersReducedMotion) {
   renderTyping();                          // charIndex 0 → 빈 상태에서 시작
   setTimeout(typeStep, PAUSE_BEFORE_NEXT);
 }
+// =====================================================
+// [기능 8] PWA: 서비스 워커 등록 + 설치 버튼
+// 이벤트(beforeinstallprompt) → 상태(canInstall) → 렌더링(renderInstall)
+// =====================================================
+
+// ----- 서비스 워커 등록 (지원하는 브라우저에서만) -----
+if ('serviceWorker' in navigator) {
+  // 첫 화면을 다 그린 뒤 등록해 처음 열리는 속도에 영향 없게
+  window.addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('./sw.js');
+      console.log('서비스 워커 등록 완료');
+    } catch (error) {
+      console.error('서비스 워커 등록 실패:', error);
+    }
+  });
+}
+
+// ----- 설치 버튼 -----
+const installBtn = document.querySelector('#install-btn');
+
+let canInstall = false;            // 설치 가능한지
+let installPromptEvent = null;     // 브라우저가 준 설치 신호를 보관
+
+const renderInstall = () => {
+  installBtn.hidden = !canInstall;
+};
+
+// 설치 조건이 갖춰지면 브라우저가 보내는 신호
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();          // 브라우저 기본 안내 대신 우리 버튼 사용
+  installPromptEvent = event;      // 나중에 쓰려고 보관
+  canInstall = true;
+  renderInstall();
+});
+
+// 설치 버튼 클릭 → 설치 창 띄우기
+installBtn.addEventListener('click', async () => {
+  if (!installPromptEvent) return;
+
+  installPromptEvent.prompt();                          // 설치 창
+  const { outcome } = await installPromptEvent.userChoice;   // accepted 또는 dismissed
+  console.log(`설치 선택: ${outcome}`);
+
+  installPromptEvent = null;       // 신호는 한 번만 쓸 수 있음
+  canInstall = false;
+  renderInstall();
+});
+
+// 설치가 끝나면 버튼 숨김
+window.addEventListener('appinstalled', () => {
+  installPromptEvent = null;
+  canInstall = false;
+  renderInstall();
+});
