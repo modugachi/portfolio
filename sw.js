@@ -14,7 +14,7 @@ const PRECACHE_URLS = [
   './js/main.js',
   './js/theme-init.js',
   './manifest.json',
-  './images/profile.png',
+  './images/profile.jpg',
   './images/icons/icon-192.png',
   './images/icons/icon-512.png',
   './images/icons/favicon-32.png',
